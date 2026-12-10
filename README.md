@@ -58,6 +58,7 @@ These are my own additions; they are not part of the GreatStack template or tuto
 - **Reset that actually resets:** the filter dropdowns are now controlled inputs, so **Reset** clears what you see as well as the filter state.
 - **Dashboard stats fix:** the template's `StatsGrid` read `currentWorkspace.owner.email`, which the API never returns, so the whole dashboard went blank as soon as a workspace had tasks. It now counts "My Tasks" for the signed-in user, counts completed *projects* rather than their tasks, and computes overdue tasks correctly.
 - **Assignees can update their own task status:** in the template only the team lead could change a task's status. Now the task's assignee can move their own task between To Do, In Progress and Done, and can't change anything else (title, priority, assignee, due date). The rule lives in one place on the server ([`server/utils/taskPermissions.js`](server/utils/taskPermissions.js)) and is covered by tests (`npm test` in `server/`). The task table disables the status dropdown for people who aren't allowed to change it.
+- **Assignees can always discuss their task:** a task's assignee can read and post comments on that task even if they are not a project member. Access covers that one task only, not the rest of the project (`canCommentOnTask()` in the same file, also tested).
 
 ### How I applied the skill
 
@@ -467,7 +468,7 @@ flowchart LR
     L --> UC5["Create / update / delete tasks"]
     M --> UC9["Change status of own assigned task"]
     M --> UC6["View dashboard, projects, team"]
-    M --> UC7["Comment on tasks in own projects"]
+    M --> UC7["Comment on tasks in own projects<br/>or on tasks assigned to them"]
     M --> UC8["Receive assignment and reminder emails"]
     A --> UC6
     L --> UC6
@@ -483,7 +484,7 @@ flowchart LR
 | Add member to project | – | ✅ | – |
 | Create / update / delete task | – | ✅ | – |
 | Change status of a task assigned to you | ✅ | ✅ | ✅ |
-| Comment on task | ✅ if project member | ✅ if project member | ✅ if project member |
+| Comment on task (read and post) | ✅ if project member or the task's assignee | ✅ | ✅ if project member or the task's assignee |
 
 All `/api/*` routes except `/api/inngest` go through the `protect` middleware, which returns **401** when the request carries no valid Clerk session. The permission checks in the table are done inside each controller and return **403** on failure.
 
@@ -685,7 +686,7 @@ sequenceDiagram
     User->>UI: type comment, click Post
     UI->>API: POST /api/comments { taskId, content }
     API->>DB: task → project → members
-    alt user not a project member
+    alt not team lead, project member or the task's assignee
         API-->>UI: 403
     else
         API->>DB: create Comment
@@ -772,8 +773,8 @@ Base URL: the deployed server (`VITE_BASE_URL` on the client). Every route excep
 
 | Method | Path | Body | Who | Description |
 |--------|------|------|-----|-------------|
-| POST | `/api/comments` | `{ taskId, content }` | project member | Adds a comment |
-| GET | `/api/comments/:taskId` | – | project member | Lists comments of a task with authors |
+| POST | `/api/comments` | `{ taskId, content }` | team lead, project member, or the task's assignee | Adds a comment |
+| GET | `/api/comments/:taskId` | – | team lead, project member, or the task's assignee | Lists comments of a task with authors |
 
 ### Other
 
@@ -1062,7 +1063,7 @@ A review of the code while writing this README turned up these bugs. All are fix
 |------|---------|-----|
 | Comments ✅ | `prisma` was not imported and `create` used an undefined `comment` variable, so adding a comment always failed | Import the client and save `content` |
 | Comments ✅ | Listing comments was registered as `POST /:taskId` while the client calls `GET` | Route is now `GET /api/comments/:taskId` |
-| Comments | Anyone signed in could read any task's comments | Reading and writing comments both require being the team lead or a project member |
+| Comments | Anyone signed in could read any task's comments | Reading and writing comments require being the team lead, a project member, or the task's assignee |
 | Tasks ✅ | Update route was the literal path `PUT /id`, so status changes never saved | Route is now `PUT /api/tasks/:id` |
 | Tasks | `updateTask` responded with an undefined variable and wrote `req.body` straight into the database | Returns the updated task and only accepts editable fields; a new assignee must be a project member |
 | Tasks ✅ | Bulk delete sent `{ taskId }` but the server reads `taskIds` | Client sends `taskIds` |

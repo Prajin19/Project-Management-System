@@ -1,18 +1,18 @@
 import { prisma } from "../src/db.js";
+import { canCommentOnTask } from "../utils/taskPermissions.js";
 
-// Returns the project a task belongs to (with members) or null.
-const getTaskProject = async (taskId) => {
+// Loads the task and its project (with members). Returns null if either is missing.
+const getTaskWithProject = async (taskId) => {
   const task = await prisma.task.findUnique({ where: { id: taskId } });
   if (!task) return null;
-  return prisma.project.findUnique({
+  const project = await prisma.project.findUnique({
     where: { id: task.projectId },
     include: { members: true },
   });
+  return project ? { task, project } : null;
 };
 
-// The team lead and every project member may read and write comments.
-const canAccessProject = (project, userId) =>
-  project.team_lead === userId || project.members.some((member) => member.userId === userId);
+const NOT_ALLOWED = "Only the team lead, project members and the task's assignee can view or post comments on this task";
 
 export const addComment = async (req, res) => {
   try {
@@ -23,12 +23,12 @@ export const addComment = async (req, res) => {
       return res.status(400).json({ message: "Task and comment text are required" });
     }
 
-    const project = await getTaskProject(taskId);
-    if (!project) {
+    const found = await getTaskWithProject(taskId);
+    if (!found) {
       return res.status(404).json({ message: "Task not found" });
     }
-    if (!canAccessProject(project, userId)) {
-      return res.status(403).json({ message: "You are not member of this project" });
+    if (!canCommentOnTask({ ...found, userId })) {
+      return res.status(403).json({ message: NOT_ALLOWED });
     }
 
     const comment = await prisma.comment.create({
@@ -47,12 +47,12 @@ export const getTaskComments = async (req, res) => {
     const { userId } = await req.auth();
     const { taskId } = req.params;
 
-    const project = await getTaskProject(taskId);
-    if (!project) {
+    const found = await getTaskWithProject(taskId);
+    if (!found) {
       return res.status(404).json({ message: "Task not found" });
     }
-    if (!canAccessProject(project, userId)) {
-      return res.status(403).json({ message: "You are not member of this project" });
+    if (!canCommentOnTask({ ...found, userId })) {
+      return res.status(403).json({ message: NOT_ALLOWED });
     }
 
     const comments = await prisma.comment.findMany({

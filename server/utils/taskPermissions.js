@@ -7,6 +7,15 @@
 
 export const TASK_STATUSES = ["TODO", "IN_PROGRESS", "DONE"];
 
+// Who may read and post comments on a task: the project's team lead, any
+// project member, and the task's own assignee, even if they are not (or no
+// longer) a project member. The assignee's access is to this task only.
+export const canCommentOnTask = ({ project, task, userId }) =>
+  Boolean(userId) &&
+  (project.team_lead === userId ||
+    task.assigneeId === userId ||
+    (project.members || []).some((member) => member.userId === userId));
+
 const LEAD_FIELDS = ["title", "description", "type", "status", "priority", "assigneeId", "due_date"];
 const ASSIGNEE_FIELDS = ["status"];
 

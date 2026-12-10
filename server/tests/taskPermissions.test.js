@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildTaskUpdate } from "../utils/taskPermissions.js";
+import { buildTaskUpdate, canCommentOnTask } from "../utils/taskPermissions.js";
 
 const project = { team_lead: "lead", members: [{ userId: "alice" }, { userId: "bob" }] };
 const task = { assigneeId: "alice" };
@@ -34,4 +34,23 @@ test("other members and outsiders cannot update the task", () => {
 test("invalid status and empty updates are rejected", () => {
   assert.equal(update("alice", { status: "ARCHIVED" }).error.status, 400);
   assert.equal(update("alice", { projectId: "other" }).error.status, 400);
+});
+
+test("comments: lead, project members and the task's assignee are allowed", () => {
+  assert.equal(canCommentOnTask({ project, task, userId: "lead" }), true);
+  assert.equal(canCommentOnTask({ project, task, userId: "bob" }), true);
+  assert.equal(canCommentOnTask({ project, task, userId: "alice" }), true);
+});
+
+test("comments: an assignee who is not a project member is still allowed on their task", () => {
+  const outsiderTask = { assigneeId: "carol" };
+  assert.equal(canCommentOnTask({ project, task: outsiderTask, userId: "carol" }), true);
+  // ...but only on the task assigned to them
+  assert.equal(canCommentOnTask({ project, task, userId: "carol" }), false);
+});
+
+test("comments: outsiders and signed-out requests are rejected", () => {
+  assert.equal(canCommentOnTask({ project, task, userId: "mallory" }), false);
+  assert.equal(canCommentOnTask({ project, task, userId: undefined }), false);
+  assert.equal(canCommentOnTask({ project: { team_lead: "lead" }, task: {}, userId: "x" }), false);
 });
