@@ -57,6 +57,7 @@ These are my own additions; they are not part of the GreatStack template or tuto
 - **CSV export:** downloads exactly the tasks currently shown, after search and filters, as `<project>-tasks-<date>.csv`. It includes assignee, email, due date, an overdue flag and comment count. Values are quoted per RFC 4180, and cells starting with `=`, `+`, `-` or `@` are prefixed so spreadsheet apps don't run them as formulas ([`client/src/utils/exportCsv.js`](client/src/utils/exportCsv.js)).
 - **Reset that actually resets:** the filter dropdowns are now controlled inputs, so **Reset** clears what you see as well as the filter state.
 - **Dashboard stats fix:** the template's `StatsGrid` read `currentWorkspace.owner.email`, which the API never returns, so the whole dashboard went blank as soon as a workspace had tasks. It now counts "My Tasks" for the signed-in user, counts completed *projects* rather than their tasks, and computes overdue tasks correctly.
+- **Assignees can update their own task status:** in the template only the team lead could change a task's status. Now the task's assignee can move their own task between To Do, In Progress and Done, and can't change anything else (title, priority, assignee, due date). The rule lives in one place on the server ([`server/utils/taskPermissions.js`](server/utils/taskPermissions.js)) and is covered by tests (`npm test` in `server/`). The task table disables the status dropdown for people who aren't allowed to change it.
 
 ### How I applied the skill
 
@@ -140,7 +141,7 @@ This system addresses each of these:
 - Team leads create tasks with title, description, type, status, priority, assignee and due date.
 - Types: `TASK`, `BUG`, `FEATURE`, `IMPROVEMENT`, `OTHER`.
 - Statuses: `TODO` → `IN_PROGRESS` → `DONE`.
-- Inline status change from the task table; multi-select bulk delete.
+- Inline status change from the task table (team lead, or the task's own assignee); multi-select bulk delete (team lead).
 - Filter tasks by status, type, priority and assignee.
 - **Keyword search** over task titles and descriptions, and an **Overdue only** filter *(my addition)*.
 - **Export CSV** of the tasks currently shown *(my addition)*.
@@ -464,6 +465,7 @@ flowchart LR
     L --> UC3b["Update own project"]
     L --> UC4["Add member to own project"]
     L --> UC5["Create / update / delete tasks"]
+    M --> UC9["Change status of own assigned task"]
     M --> UC6["View dashboard, projects, team"]
     M --> UC7["Comment on tasks in own projects"]
     M --> UC8["Receive assignment and reminder emails"]
@@ -480,6 +482,7 @@ flowchart LR
 | Update project | ✅ | ✅ | – |
 | Add member to project | – | ✅ | – |
 | Create / update / delete task | – | ✅ | – |
+| Change status of a task assigned to you | ✅ | ✅ | ✅ |
 | Comment on task | ✅ if project member | ✅ if project member | ✅ if project member |
 
 All `/api/*` routes except `/api/inngest` go through the `protect` middleware, which returns **401** when the request carries no valid Clerk session. The permission checks in the table are done inside each controller and return **403** on failure.
@@ -661,7 +664,7 @@ flowchart TD
     Open --> TD["/taskDetails?projectId=…&taskId=…"]
 ```
 
-Only the project's team lead passes the server checks for update and delete.
+The team lead can update and delete any task in the project. A task's assignee can change only that task's status; the dropdown is disabled for everyone else, and the server returns **403** if they try anyway.
 
 ### 7.7 Task discussion (comments)
 
@@ -762,7 +765,7 @@ Base URL: the deployed server (`VITE_BASE_URL` on the client). Every route excep
 | Method | Path | Body | Who | Description |
 |--------|------|------|-----|-------------|
 | POST | `/api/tasks` | `{ projectId, title, description, type, status, priority, assigneeId, due_date }` | team lead | Creates a task and emits `app/task.assigned` |
-| PUT | `/api/tasks/:id` | any task fields, e.g. `{ status }` | team lead | Updates a task |
+| PUT | `/api/tasks/:id` | task fields, e.g. `{ status }` | team lead (any field); assignee (`status` only) | Updates a task |
 | POST | `/api/tasks/delete` | `{ taskIds: [] }` | team lead | Deletes several tasks at once |
 
 ### Comments – `/api/comments`
@@ -1034,6 +1037,7 @@ npm run dev               # http://localhost:5173
 | client | `npm run lint` | ESLint |
 | server | `npm run server` | Start with nodemon |
 | server | `npm start` | `prisma generate` then `node server.js` |
+| server | `npm test` | Run the task-permission tests (Node's built-in test runner) |
 
 ---
 
@@ -1079,7 +1083,6 @@ A review of the code while writing this README turned up these bugs. All are fix
 |------|-------|
 | Emails | The live server has no `SMTP_HOST` environment variable yet, so assignment and reminder emails cannot send until it is added in Vercel |
 | Task form | The due date cannot be in the past, so overdue tasks only appear when an open task passes its due date |
-| Roles | Only the team lead can change a task's status; assignees cannot update their own tasks |
 
 ---
 
@@ -1093,11 +1096,11 @@ A review of the code while writing this README turned up these bugs. All are fix
 - **In-app notification centre** and @mentions in comments.
 - **Activity / audit log** per project and per workspace.
 - **Edit and delete comments**, and markdown support.
-- **Finer-grained roles** (viewer, guest, per-project admin) and letting assignees update their own task status.
+- **Finer-grained roles** (viewer, guest, per-project admin).
 - **Time tracking** and workload reports per member.
 - **Search across all workspaces** and saved filters.
 - **Pagination and lazy loading** instead of loading the entire workspace tree at once.
-- **Automated tests** (Vitest + React Testing Library on the client, Jest/Supertest on the API) and a **CI pipeline** with GitHub Actions.
+- **More automated tests** (only the task-permission rules are tested so far: add Vitest + React Testing Library on the client and Supertest on the API) and a **CI pipeline** with GitHub Actions.
 - **Input validation** with a schema library such as Zod on every endpoint, and rate limiting.
 - **Integrations** with Slack, GitHub issues and Google Calendar.
 - **Docker Compose** setup for one-command local development.

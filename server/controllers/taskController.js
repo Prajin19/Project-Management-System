@@ -1,5 +1,6 @@
 import { prisma } from "../src/db.js";
 import { inngest } from "../src/inngest/index.js";
+import { buildTaskUpdate } from "../utils/taskPermissions.js";
 
 export const createTask = async (req, res) => {
   try {
@@ -66,24 +67,12 @@ export const updateTask = async (req, res) => {
     });
     if (!project) {
       return res.status(404).json({ message: "Project not found" });
-    }else if(project.team_lead !== userId){
-      return res.status(403).json({ message: "You are not authorized to update tasks in this project" });
     }
 
-    // Only these fields may change; projectId, ids and timestamps stay as they are.
-    const { title, description, type, status, priority, assigneeId, due_date } = req.body;
-    const data = {};
-    if (title !== undefined) data.title = title;
-    if (description !== undefined) data.description = description;
-    if (type !== undefined) data.type = type;
-    if (status !== undefined) data.status = status;
-    if (priority !== undefined) data.priority = priority;
-    if (due_date !== undefined) data.due_date = new Date(due_date);
-    if (assigneeId !== undefined) {
-      if (assigneeId !== project.team_lead && !project.members.some((member) => member.userId === assigneeId)) {
-        return res.status(400).json({ message: "Please select a project member as assignee" });
-      }
-      data.assigneeId = assigneeId;
+    // Team lead: any editable field. Assignee: only the status of their own task.
+    const { data, error } = buildTaskUpdate({ project, task, userId, body: req.body });
+    if (error) {
+      return res.status(error.status).json({ message: error.message });
     }
 
     const updatedTask = await prisma.task.update({

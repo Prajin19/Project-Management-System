@@ -26,8 +26,12 @@ const priorityTexts = {
 
 const EMPTY_FILTERS = { status: "", type: "", priority: "", assignee: "", search: "", overdueOnly: false };
 
-const ProjectTasks = ({ tasks, projectName }) => {
-    const {getToken} = useAuth();
+const ProjectTasks = ({ tasks, projectName, teamLeadId }) => {
+    const { getToken, userId } = useAuth();
+
+    // Mirrors the server rule: the team lead, or the task's own assignee.
+    const canChangeStatus = (task) => Boolean(userId) && (userId === teamLeadId || task.assigneeId === userId);
+    const statusLockedTitle = "Only the team lead or this task's assignee can change its status";
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [selectedTasks, setSelectedTasks] = useState([]);
@@ -72,6 +76,11 @@ const ProjectTasks = ({ tasks, projectName }) => {
     };
 
     const handleStatusChange = async (taskId, newStatus) => {
+        const task = tasks.find((t) => t.id === taskId);
+        if (!task || !canChangeStatus(task)) {
+            toast.error(statusLockedTitle);
+            return;
+        }
         try {
             toast.loading("Updating status...");
 
@@ -222,7 +231,7 @@ const ProjectTasks = ({ tasks, projectName }) => {
                                                     </span>
                                                 </td>
                                                 <td onClick={e => e.stopPropagation()} className="px-4 py-2">
-                                                    <select name="status" onChange={(e) => handleStatusChange(task.id, e.target.value)} value={task.status} className="group-hover:ring ring-zinc-100 outline-none px-2 pr-4 py-1 rounded text-sm text-zinc-900 dark:text-zinc-200 cursor-pointer" >
+                                                    <select name="status" onChange={(e) => handleStatusChange(task.id, e.target.value)} value={task.status} disabled={!canChangeStatus(task)} title={canChangeStatus(task) ? "Change status" : statusLockedTitle} className="disabled:opacity-60 disabled:cursor-not-allowed group-hover:ring ring-zinc-100 outline-none px-2 pr-4 py-1 rounded text-sm text-zinc-900 dark:text-zinc-200 cursor-pointer" >
                                                         <option value="TODO">To Do</option>
                                                         <option value="IN_PROGRESS">In Progress</option>
                                                         <option value="DONE">Done</option>
@@ -281,7 +290,7 @@ const ProjectTasks = ({ tasks, projectName }) => {
 
                                         <div>
                                             <label className="text-zinc-600 dark:text-zinc-400 text-xs">Status</label>
-                                            <select name="status" onChange={(e) => handleStatusChange(task.id, e.target.value)} value={task.status} className="w-full mt-1 bg-zinc-100 dark:bg-zinc-800 ring-1 ring-zinc-300 dark:ring-zinc-700 outline-none px-2 py-1 rounded text-sm text-zinc-900 dark:text-zinc-200" >
+                                            <select name="status" onChange={(e) => handleStatusChange(task.id, e.target.value)} value={task.status} disabled={!canChangeStatus(task)} title={canChangeStatus(task) ? "Change status" : statusLockedTitle} className="disabled:opacity-60 disabled:cursor-not-allowed w-full mt-1 bg-zinc-100 dark:bg-zinc-800 ring-1 ring-zinc-300 dark:ring-zinc-700 outline-none px-2 py-1 rounded text-sm text-zinc-900 dark:text-zinc-200" >
                                                 <option value="TODO">To Do</option>
                                                 <option value="IN_PROGRESS">In Progress</option>
                                                 <option value="DONE">Done</option>
