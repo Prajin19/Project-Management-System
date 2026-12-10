@@ -4,9 +4,11 @@ import { useDispatch } from "react-redux";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { deleteTask, updateTask } from "../features/workspaceSlice";
-import { Bug, CalendarIcon, GitCommit, MessageSquare, Square, Trash, XIcon, Zap } from "lucide-react";
+import { AlertTriangle, Bug, CalendarIcon, Download, GitCommit, MessageSquare, Search, Square, Trash, XIcon, Zap } from "lucide-react";
 import { useAuth } from "@clerk/clerk-react";
 import api from "../configs/api";
+import { downloadTasksCsv } from "../utils/exportCsv";
+import { isOverdue } from "../utils/taskUtils";
 
 const typeIcons = {
     BUG: { icon: Bug, color: "text-red-600 dark:text-red-400" },
@@ -22,18 +24,15 @@ const priorityTexts = {
     HIGH: { background: "bg-emerald-100 dark:bg-emerald-950", prioritycolor: "text-emerald-600 dark:text-emerald-400" },
 };
 
-const ProjectTasks = ({ tasks }) => {
+const EMPTY_FILTERS = { status: "", type: "", priority: "", assignee: "", search: "", overdueOnly: false };
+
+const ProjectTasks = ({ tasks, projectName }) => {
     const {getToken} = useAuth();
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [selectedTasks, setSelectedTasks] = useState([]);
 
-    const [filters, setFilters] = useState({
-        status: "",
-        type: "",
-        priority: "",
-        assignee: "",
-    });
+    const [filters, setFilters] = useState(EMPTY_FILTERS);
 
     const assigneeList = useMemo(
         () => Array.from(new Set(tasks.map((t) => t.assignee?.name).filter(Boolean))),
@@ -41,16 +40,31 @@ const ProjectTasks = ({ tasks }) => {
     );
 
     const filteredTasks = useMemo(() => {
-        return tasks.filter((task) => {
-            const { status, type, priority, assignee } = filters;
-            return (
-                (!status || task.status === status) &&
-                (!type || task.type === type) &&
-                (!priority || task.priority === priority) &&
-                (!assignee || task.assignee?.name === assignee)
-            );
-        });
+        const { status, type, priority, assignee, search, overdueOnly } = filters;
+        const query = search.trim().toLowerCase();
+        const now = new Date();
+        return tasks.filter((task) => (
+            (!status || task.status === status) &&
+            (!type || task.type === type) &&
+            (!priority || task.priority === priority) &&
+            (!assignee || task.assignee?.name === assignee) &&
+            (!overdueOnly || isOverdue(task, now)) &&
+            (!query ||
+                task.title?.toLowerCase().includes(query) ||
+                task.description?.toLowerCase().includes(query))
+        ));
     }, [filters, tasks]);
+
+    const hasActiveFilters = Object.keys(EMPTY_FILTERS).some((key) => filters[key] !== EMPTY_FILTERS[key]);
+
+    const handleExportCsv = () => {
+        if (filteredTasks.length === 0) {
+            toast.error("No tasks to export");
+            return;
+        }
+        const fileName = downloadTasksCsv(filteredTasks, projectName);
+        toast.success(`Exported ${filteredTasks.length} task${filteredTasks.length === 1 ? "" : "s"} to ${fileName}`);
+    };
 
     const handleFilterChange = (e) => {
         const { name, value } = e.target;
@@ -100,6 +114,12 @@ const ProjectTasks = ({ tasks }) => {
         <div>
             {/* Filters */}
             <div className="flex flex-wrap gap-4 mb-4">
+                {/* Keyword search */}
+                <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-zinc-400" />
+                    <input type="search" value={filters.search} onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))} placeholder="Search tasks..." aria-label="Search tasks by title or description" className="pl-8 pr-3 py-1 w-52 border not-dark:bg-white border-zinc-300 dark:border-zinc-800 outline-none focus:border-blue-500 rounded text-sm text-zinc-900 dark:text-zinc-200 placeholder-zinc-400" />
+                </div>
+
                 {["status", "type", "priority", "assignee"].map((name) => {
                     const options = {
                         status: [
@@ -128,7 +148,7 @@ const ProjectTasks = ({ tasks }) => {
                         ],
                     };
                     return (
-                        <select key={name} name={name} onChange={handleFilterChange} className=" border not-dark:bg-white border-zinc-300 dark:border-zinc-800 outline-none px-3 py-1 rounded text-sm text-zinc-900 dark:text-zinc-200" >
+                        <select key={name} name={name} value={filters[name]} onChange={handleFilterChange} className=" border not-dark:bg-white border-zinc-300 dark:border-zinc-800 outline-none px-3 py-1 rounded text-sm text-zinc-900 dark:text-zinc-200" >
                             {options[name].map((opt, idx) => (
                                 <option key={idx} value={opt.value}>{opt.label}</option>
                             ))}
@@ -136,9 +156,19 @@ const ProjectTasks = ({ tasks }) => {
                     );
                 })}
 
+                {/* Overdue only */}
+                <button type="button" aria-pressed={filters.overdueOnly} onClick={() => setFilters((prev) => ({ ...prev, overdueOnly: !prev.overdueOnly }))} className={`px-3 py-1 flex items-center gap-2 rounded border text-sm transition-colors ${filters.overdueOnly ? "border-amber-500 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300" : "not-dark:bg-white border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-zinc-200"}`} >
+                    <AlertTriangle className="size-3" /> Overdue only
+                </button>
+
+                {/* Export the tasks currently shown */}
+                <button type="button" onClick={handleExportCsv} className="px-3 py-1 flex items-center gap-2 rounded border not-dark:bg-white border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-zinc-200 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors" >
+                    <Download className="size-3" /> Export CSV ({filteredTasks.length})
+                </button>
+
                 {/* Reset filters */}
-                {(filters.status || filters.type || filters.priority || filters.assignee) && (
-                    <button type="button" onClick={() => setFilters({ status: "", type: "", priority: "", assignee: "" })} className="px-3 py-1 flex items-center gap-2 rounded bg-gradient-to-br from-purple-400 to-purple-500 text-zinc-100 dark:text-zinc-200 text-sm transition-colors" >
+                {hasActiveFilters && (
+                    <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="px-3 py-1 flex items-center gap-2 rounded bg-gradient-to-br from-purple-400 to-purple-500 text-zinc-100 dark:text-zinc-200 text-sm transition-colors" >
                         <XIcon className="size-3" /> Reset
                     </button>
                 )}
