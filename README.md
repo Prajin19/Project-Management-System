@@ -59,6 +59,7 @@ These are my own additions; they are not part of the GreatStack template or tuto
 - **Dashboard stats fix:** the template's `StatsGrid` read `currentWorkspace.owner.email`, which the API never returns, so the whole dashboard went blank as soon as a workspace had tasks. It now counts "My Tasks" for the signed-in user, counts completed *projects* rather than their tasks, and computes overdue tasks correctly.
 - **Assignees can update their own task status:** in the template only the team lead could change a task's status. Now the task's assignee can move their own task between To Do, In Progress and Done, and can't change anything else (title, priority, assignee, due date). The rule lives in one place on the server ([`server/utils/taskPermissions.js`](server/utils/taskPermissions.js)) and is covered by tests (`npm test` in `server/`). The task table disables the status dropdown for people who aren't allowed to change it.
 - **Assignees can always discuss their task:** a task's assignee can read and post comments on that task even if they are not a project member. Access covers that one task only, not the rest of the project (`canCommentOnTask()` in the same file, also tested).
+- **Remove project members:** the team lead can remove a member from **Project Settings → Team Members**. The team lead themself can't be removed. Tasks already assigned to the removed person stay assigned, and thanks to the two rules above they can still update those tasks' status and discuss them. The rules are in [`server/utils/projectPermissions.js`](server/utils/projectPermissions.js) and tested.
 
 ### How I applied the skill
 
@@ -464,7 +465,7 @@ flowchart LR
     A --> UC2["Create project"]
     A --> UC3["Update any project"]
     L --> UC3b["Update own project"]
-    L --> UC4["Add member to own project"]
+    L --> UC4["Add / remove members of own project"]
     L --> UC5["Create / update / delete tasks"]
     M --> UC9["Change status of own assigned task"]
     M --> UC6["View dashboard, projects, team"]
@@ -482,6 +483,7 @@ flowchart LR
 | Create project | ✅ | – | – |
 | Update project | ✅ | ✅ | – |
 | Add member to project | – | ✅ | – |
+| Remove member from project (not the team lead) | – | ✅ | – |
 | Create / update / delete task | – | ✅ | – |
 | Change status of a task assigned to you | ✅ | ✅ | ✅ |
 | Comment on task (read and post) | ✅ if project member or the task's assignee | ✅ | ✅ if project member or the task's assignee |
@@ -699,6 +701,7 @@ sequenceDiagram
 
 - **Settings tab** → `PUT /api/projects` with name, description, status, priority, dates and progress. Allowed for workspace admins and the project's team lead. On success the client re-fetches all workspaces so every view is consistent.
 - **Add member** → `POST /api/projects/:projectId/addMember { email }`. Allowed only for the team lead; rejects users who are already members or do not exist.
+- **Remove member** → the remove icon next to a member in **Team Members** → confirmation (it warns if they still have open tasks) → `DELETE /api/projects/:projectId/members/:userId`. Allowed only for the team lead; the team lead can't be removed. The person's open tasks stay assigned to them; the response reports how many. The client then re-fetches the workspaces.
 
 ### 7.9 Clerk → database synchronisation
 
@@ -760,6 +763,7 @@ Base URL: the deployed server (`VITE_BASE_URL` on the client). Every route excep
 | POST | `/api/projects` | `{ workspaceId, name, description, status, priority, start_date, end_date, team_lead, team_members[] }` | workspace admin | Creates a project and its members |
 | PUT | `/api/projects` | `{ id, workspaceId, name, description, status, priority, start_date, end_date, progress }` | admin or team lead | Updates a project |
 | POST | `/api/projects/:projectId/addMember` | `{ email }` | team lead | Adds a user to the project |
+| DELETE | `/api/projects/:projectId/members/:userId` | – | team lead | Removes a member (not the team lead); returns `{ message, openTasks }` |
 
 ### Tasks – `/api/tasks`
 
@@ -1038,7 +1042,7 @@ npm run dev               # http://localhost:5173
 | client | `npm run lint` | ESLint |
 | server | `npm run server` | Start with nodemon |
 | server | `npm start` | `prisma generate` then `node server.js` |
-| server | `npm test` | Run the task-permission tests (Node's built-in test runner) |
+| server | `npm test` | Run the task and project permission tests (Node's built-in test runner) |
 
 ---
 
@@ -1101,7 +1105,7 @@ A review of the code while writing this README turned up these bugs. All are fix
 - **Time tracking** and workload reports per member.
 - **Search across all workspaces** and saved filters.
 - **Pagination and lazy loading** instead of loading the entire workspace tree at once.
-- **More automated tests** (only the task-permission rules are tested so far: add Vitest + React Testing Library on the client and Supertest on the API) and a **CI pipeline** with GitHub Actions.
+- **More automated tests** (only the task and project permission rules are tested so far: add Vitest + React Testing Library on the client and Supertest on the API) and a **CI pipeline** with GitHub Actions.
 - **Input validation** with a schema library such as Zod on every endpoint, and rate limiting.
 - **Integrations** with Slack, GitHub issues and Google Calendar.
 - **Docker Compose** setup for one-command local development.

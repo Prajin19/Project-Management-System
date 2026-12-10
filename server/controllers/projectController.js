@@ -1,4 +1,5 @@
 import { prisma } from "../src/db.js";
+import { checkRemoveProjectMember } from "../utils/projectPermissions.js";
 
 export const createProject = async (req, res) => {
   try{
@@ -150,3 +151,44 @@ export const addMember = async (req, res) => {
     res.status(500).json({ message: error.code || error.message });
   }
 }
+// DELETE /api/projects/:projectId/members/:userId
+// Removes a member from the project. Tasks already assigned to them stay
+// assigned: as the assignee they can still update the status of those tasks
+// and comment on them, and the team lead can reassign them.
+export const removeMember = async (req, res) => {
+  try {
+    const { userId } = await req.auth();
+    const { projectId, userId: memberUserId } = req.params;
+
+    const project = await prisma.project.findUnique({
+      where: { id: projectId },
+      include: { members: true },
+    });
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    const { error } = checkRemoveProjectMember({ project, userId, memberUserId });
+    if (error) {
+      return res.status(error.status).json({ message: error.message });
+    }
+
+    await prisma.projectMember.delete({
+      where: { userId_projectId: { userId: memberUserId, projectId } },
+    });
+
+    const openTasks = await prisma.task.count({
+      where: { projectId, assigneeId: memberUserId, status: { not: "DONE" } },
+    });
+
+    res.json({
+      openTasks,
+      message: openTasks > 0
+        ? `Member removed. They are still the assignee of ${openTasks} open task${openTasks === 1 ? "" : "s"} in this project.`
+        : "Member removed successfully",
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: error.code || error.message });
+  }
+};

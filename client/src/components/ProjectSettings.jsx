@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { Plus, Save } from "lucide-react";
+import { Plus, Save, UserMinus } from "lucide-react";
 import { useEffect, useState } from "react";
 import AddProjectMember from "./AddProjectMember";
 import { useDispatch } from "react-redux";
@@ -11,7 +11,31 @@ import api from "../configs/api";
 export default function ProjectSettings({ project }) {
 
     const dispatch = useDispatch()
-    const {getToken} = useAuth()
+    const {getToken, userId} = useAuth()
+
+    // Only the team lead can remove members (the server enforces the same rule).
+    const isTeamLead = Boolean(userId) && userId === project?.team_lead;
+    const [removingId, setRemovingId] = useState(null);
+
+    const handleRemoveMember = async (member) => {
+        const label = member.user?.name || member.user?.email || "this member";
+        const openTasks = (project.tasks || []).filter((t) => t.assigneeId === member.userId && t.status !== "DONE").length;
+        const warning = openTasks > 0
+            ? `\n\nThey have ${openTasks} open task${openTasks === 1 ? "" : "s"} here. ${openTasks === 1 ? "It stays" : "They stay"} assigned to them, and they can still update ${openTasks === 1 ? "its" : "their"} status and comment on ${openTasks === 1 ? "it" : "them"}.`
+            : "";
+        if (!window.confirm(`Remove ${label} from ${project.name}?${warning}`)) return;
+
+        setRemovingId(member.userId);
+        try {
+            const { data } = await api.delete(`/api/projects/${project.id}/members/${member.userId}`, { headers: { Authorization: `Bearer ${await getToken()}` } });
+            toast.success(data.message);
+            dispatch(fetchWorkspaces({ getToken }));
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error.message);
+        } finally {
+            setRemovingId(null);
+        }
+    };
 
     const [formData, setFormData] = useState({
         name: "New Website Launch",
@@ -143,7 +167,13 @@ export default function ProjectSettings({ project }) {
                             {project.members.map((member, index) => (
                                 <div key={index} className="flex items-center justify-between px-3 py-2 rounded dark:bg-zinc-800 text-sm text-zinc-900 dark:text-zinc-300" >
                                     <span> {member?.user?.email || "Unknown"} </span>
-                                    {project.team_lead === member.user.id && <span className="px-2 py-0.5 rounded-xs ring ring-zinc-200 dark:ring-zinc-600">Team Lead</span>}
+                                    {project.team_lead === member.userId ? (
+                                        <span className="px-2 py-0.5 rounded-xs ring ring-zinc-200 dark:ring-zinc-600">Team Lead</span>
+                                    ) : isTeamLead && (
+                                        <button type="button" onClick={() => handleRemoveMember(member)} disabled={removingId === member.userId} title={`Remove ${member?.user?.email || "member"} from project`} aria-label={`Remove ${member?.user?.email || "member"} from project`} className="p-1 rounded text-zinc-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 disabled:opacity-50" >
+                                            <UserMinus className="size-4" />
+                                        </button>
+                                    )}
                                 </div>
                             ))}
                         </div>
