@@ -27,8 +27,13 @@ app.get('/', (req, res) => {
     res.send('Hello from the server!');
 });
 
-/*const PORT = process.env.PORT || 5000;   
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});*/
+// On Vercel the app is exported as a serverless function; elsewhere
+// (local development) start a normal HTTP server.
+if (!process.env.VERCEL) {
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
+
 export default app;

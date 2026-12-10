@@ -78,6 +78,7 @@ export const getUserWorkspaces = async (req, res) => {
                 comments: { include: { user: true } },
               },
             },
+            members: { include: { user: true } },
             owner: true,
           },
         },

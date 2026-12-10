@@ -75,7 +75,6 @@ const ProjectTasks = ({ tasks, projectName }) => {
         try {
             toast.loading("Updating status...");
 
-            //  Simulate API call
             const token = await getToken()
             await api.put(`/api/tasks/${taskId}`,{status: newStatus}, {headers: {Authorization: `Bearer ${token}`}})
 
@@ -98,12 +97,12 @@ const ProjectTasks = ({ tasks, projectName }) => {
             const token = await getToken()
             toast.loading("Deleting tasks...");
 
-            //  Simulate API call
-            await api.post("/api/tasks/delete",{taskId: selectedTasks}, {headers:{ Authorization: `Bearer ${token}`}})
+            const { data } = await api.post("/api/tasks/delete", { taskIds: selectedTasks }, { headers: { Authorization: `Bearer ${token}` } })
             dispatch(deleteTask(selectedTasks));
+            setSelectedTasks([]);
 
             toast.dismissAll();
-            toast.success("Tasks deleted successfully");
+            toast.success(data.message || "Tasks deleted successfully");
         } catch (error) {
             toast.dismissAll();
             toast.error(error?.response?.data?.message || error.message);

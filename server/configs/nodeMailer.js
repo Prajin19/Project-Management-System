@@ -1,26 +1,29 @@
 import nodemailer from 'nodemailer';
 
-//const nodemailer = require("nodemailer");
+// SMTP settings come from the environment, e.g. for Brevo:
+// SMTP_HOST=smtp-relay.brevo.com, SMTP_PORT=587
+const port = Number(process.env.SMTP_PORT) || 587;
 
-// Create a transporter using SMTP
 const transporter = nodemailer.createTransport({
-  host: "smtp.example.com",
-  port: 587,
+  host: process.env.SMTP_HOST,
+  port,
+  secure: port === 465,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
   },
 });
 
-const sendEmail = async ({to,subject,body}) => {
-const response = await transporter.sendMail({
-    from: process.env.SENDER_EMAIL, // sender address
-    to, // list of recipients
-    subject, // subject line
-    html: body, // HTML body
+const sendEmail = async ({ to, subject, body }) => {
+  if (!process.env.SMTP_HOST) {
+    throw new Error('SMTP_HOST is not set; cannot send email');
+  }
+  return transporter.sendMail({
+    from: process.env.SENDER_EMAIL,
+    to,
+    subject,
+    html: body,
   });
-  return response;
-}
-
+};
 
 export default sendEmail;

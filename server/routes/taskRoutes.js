@@ -4,7 +4,7 @@ import { createTask,updateTask,deleteTask } from "../controllers/taskController.
 const taskRouter = express.Router();
 
 taskRouter.post('/',createTask);
-taskRouter.put('/id',updateTask);
+taskRouter.put('/:id', updateTask);
 taskRouter.post('/delete',deleteTask);
 
 export default taskRouter;
