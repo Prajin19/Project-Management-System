@@ -1,22 +1,120 @@
-# Project Management System
+<a id="top"></a>
+
+<div align="center">
+
+<a href="https://project-management-system-rust.vercel.app"><img src="docs/assets/banner.svg" alt="Project Management System: workspaces, projects, tasks, comments and reminders" width="100%"></a>
+
+<p>
+<a href="https://project-management-system-rust.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-Open_the_app-6366f1?style=for-the-badge&logo=vercel&logoColor=white" alt="Live demo"></a>
+<a href="https://project-management-system-server-ochre.vercel.app"><img src="https://img.shields.io/badge/API-Express_on_Vercel-0ea5e9?style=for-the-badge&logo=express&logoColor=white" alt="API"></a>
+<a href="#12-getting-started"><img src="https://img.shields.io/badge/Run_it-locally-22c55e?style=for-the-badge&logo=gnubash&logoColor=white" alt="Run locally"></a>
+</p>
+
+<p>
+<img src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white" alt="React 19">
+<img src="https://img.shields.io/badge/Vite-7-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite 7">
+<img src="https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
+<img src="https://img.shields.io/badge/Redux_Toolkit-2-764abc?style=flat-square&logo=redux&logoColor=white" alt="Redux Toolkit 2">
+<img src="https://img.shields.io/badge/React_Router-7-ca4245?style=flat-square&logo=reactrouter&logoColor=white" alt="React Router 7">
+<img src="https://img.shields.io/badge/Node.js-Express_5-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js Express 5">
+<img src="https://img.shields.io/badge/Prisma-7-2d3748?style=flat-square&logo=prisma&logoColor=white" alt="Prisma 7">
+<img src="https://img.shields.io/badge/PostgreSQL-Neon-4169e1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL Neon">
+<img src="https://img.shields.io/badge/Clerk-Auth-6c47ff?style=flat-square&logo=clerk&logoColor=white" alt="Clerk Auth">
+<img src="https://img.shields.io/badge/Inngest-Jobs-111827?style=flat-square" alt="Inngest Jobs">
+<img src="https://img.shields.io/badge/Nodemailer-SMTP-0f9d58?style=flat-square" alt="Nodemailer SMTP">
+<img src="https://img.shields.io/badge/Vercel-Deploy-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel Deploy">
+</p>
+
+<p>
+<img src="https://img.shields.io/badge/UI-GreatStack_template_(MIT)-f59e0b?style=flat-square" alt="UI from the GreatStack template, MIT">
+<img src="https://img.shields.io/badge/tests-node:test-16a34a?style=flat-square&logo=nodedotjs&logoColor=white" alt="Tests use node:test">
+<img src="https://img.shields.io/github/last-commit/Prajin19/Project-Management-System?style=flat-square&color=6366f1" alt="Last commit">
+<img src="https://img.shields.io/github/repo-size/Prajin19/Project-Management-System?style=flat-square&color=64748b" alt="Repo size">
+</p>
+
+<h3>Plan projects · Assign tasks · Discuss the work · Never miss a due date</h3>
+
+<p>
+<a href="#screenshots"><b>Demo</b></a> ·
+<a href="#what-i-built"><b>What I Built</b></a> ·
+<a href="#2-features"><b>Features</b></a> ·
+<a href="#4-system-architecture"><b>Architecture</b></a> ·
+<a href="#7-workflows"><b>Workflows</b></a> ·
+<a href="#8-rest-api-reference"><b>API</b></a> ·
+<a href="#12-getting-started"><b>Getting Started</b></a>
+</p>
+
+</div>
+
+---
 
 A full-stack, multi-workspace project management platform. Teams create workspaces, plan projects inside them, break projects into tasks, assign tasks to members, discuss work in task comment threads, and track progress through dashboards, calendars and analytics. Assignees get an email when a task is assigned to them and a reminder on the due date if the task is still open.
 
-**Live app:** https://project-management-system-rust.vercel.app  
-**API:** https://project-management-system-server-ochre.vercel.app
-
+> [!NOTE]
 > **Credit:** the user interface (React pages, components, layout and styling) comes from the open-source, MIT-licensed [GreatStackDev/project-management](https://github.com/GreatStackDev/project-management) template and its accompanying GreatStack tutorial. The UI design is theirs, not mine. Their license is kept in [`client/LICENSE.md`](client/LICENSE.md). What I implemented is listed in [What I Built](#what-i-built).
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**🗂️ Workspaces**<br>
+Clerk Organizations keep each team's projects and members apart.
+
+</td>
+<td width="33%" valign="top">
+
+**📋 Projects and tasks**<br>
+Status, priority, type, assignee and due date; search, filters and CSV export.
+
+</td>
+<td width="33%" valign="top">
+
+**💬 Discussion**<br>
+A comment thread on every task, open to the lead, members and the assignee.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**📧 Reminders**<br>
+Assignment email, then a due-date reminder if the task still isn't done.
+
+</td>
+<td valign="top">
+
+**🔐 Role-based access**<br>
+Admins, team leads, members and assignees each get only what they need.
+
+</td>
+<td valign="top">
+
+**📊 Insights**<br>
+Dashboard stats, per-project analytics charts and a due-date calendar.
+
+</td>
+</tr>
+</table>
 
 The app is split into two independently deployable parts:
 
 | Part | Folder | What it is |
 |------|--------|------------|
-| **Client** | [`client/`](client) | React 19 single-page app built with Vite, styled with Tailwind CSS, state in Redux Toolkit (UI from the GreatStack template) |
-| **Server** | [`server/`](server) | Express 5 REST API with Prisma ORM on a Neon serverless PostgreSQL database, Clerk authentication and Inngest background jobs |
+| 🖥️ **Client** | [`client/`](client) | React 19 single-page app built with Vite, styled with Tailwind CSS, state in Redux Toolkit (UI from the GreatStack template) |
+| ⚙️ **Server** | [`server/`](server) | Express 5 REST API with Prisma ORM on a Neon serverless PostgreSQL database, Clerk authentication and Inngest background jobs |
 
 ---
 
 ## Screenshots
+
+<div align="center">
+<a href="https://project-management-system-rust.vercel.app"><img src="docs/assets/demo.svg" alt="Auto-playing slideshow of the live app: dashboard, projects, task table, keyword search, analytics and calendar" width="92%"></a>
+<br><sub>Auto-plays through six screens of the live app. Click to open it.</sub>
+</div>
+
+<details>
+<summary><b>📸 See every screenshot as a still image</b></summary>
+<br>
 
 | Dashboard | Projects |
 |-----------|----------|
@@ -30,7 +128,11 @@ The app is split into two independently deployable parts:
 |-----------|----------|
 | ![Analytics tab with completion rate, tasks by status and by type](docs/screenshots/analytics.jpg) | ![Calendar tab with tasks on their due dates and upcoming tasks](docs/screenshots/calendar.jpg) |
 
+</details>
+
 Screenshots are from the live deployment, using a demo "Website Redesign" project.
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
 
 ---
 
@@ -67,31 +169,47 @@ These are my own additions; they are not part of the GreatStack template or tuto
 - **Reading code before changing it.** The dashboard crash only appeared with real data. Tracing the stack trace to `StatsGrid` showed that the UI assumed a field the backend never sent, so I fixed the client to use what the API really returns, instead of adding a field just to silence the error.
 - **Designing around the existing state.** All projects and tasks are already in the Redux store. That let search, the overdue filter and CSV export run entirely in the browser with no new endpoints. The export reuses the same filtered list the table shows, so what you see is what you download.
 - **Treating exported data as untrusted.** Task titles are user input, so the CSV writer escapes quotes, commas and line breaks, and guards against spreadsheet formula injection.
+- **Putting rules in one tested place.** Who may change which task fields, who may comment, and who may remove members are plain functions in `server/utils/` with no database calls, so they are unit-tested with `node:test` (`npm test`). Controllers only load data and call them, and the client mirrors the same rules to grey out what you can't do.
 - **Verifying on the live system.** I ran a production build and ESLint, tested the CSV and overdue helpers against edge cases (commas, quotes, newlines, formula-like titles, missing dates), deployed, and checked search, Reset and the fixed dashboard on the live site. The screenshots above come from that check.
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
 
 ---
 
 ## Table of Contents
 
-- [Screenshots](#screenshots)
-- [What I Built](#what-i-built)
+<table>
+<tr>
+<td valign="top">
 
-1. [The Problem It Solves](#1-the-problem-it-solves)
-2. [Features](#2-features)
-3. [Tech Stack and Why It Was Chosen](#3-tech-stack-and-why-it-was-chosen)
-4. [System Architecture](#4-system-architecture)
-5. [Data Model](#5-data-model)
-6. [Roles and Permissions](#6-roles-and-permissions)
-7. [Workflows](#7-workflows)
-8. [REST API Reference](#8-rest-api-reference)
-9. [Background Jobs (Inngest)](#9-background-jobs-inngest)
-10. [Frontend Structure](#10-frontend-structure)
-11. [Project Structure](#11-project-structure)
-12. [Getting Started](#12-getting-started)
-13. [Deployment](#13-deployment)
-14. [Known Issues](#14-known-issues)
-15. [Future Enhancements](#15-future-enhancements)
-16. [Acknowledgements](#16-acknowledgements)
+- 📸 [Screenshots](#screenshots)
+- 🛠️ [What I Built](#what-i-built)
+- 🎯 [1. The Problem It Solves](#1-the-problem-it-solves)
+- ✨ [2. Features](#2-features)
+- 🧰 [3. Tech Stack and Why It Was Chosen](#3-tech-stack-and-why-it-was-chosen)
+- 🏗️ [4. System Architecture](#4-system-architecture)
+- 🗃️ [5. Data Model](#5-data-model)
+- 🔐 [6. Roles and Permissions](#6-roles-and-permissions)
+- 🔄 [7. Workflows](#7-workflows)
+
+</td>
+<td valign="top">
+
+- 🔌 [8. REST API Reference](#8-rest-api-reference)
+- ⏱️ [9. Background Jobs (Inngest)](#9-background-jobs-inngest)
+- 🧩 [10. Frontend Structure](#10-frontend-structure)
+- 📁 [11. Project Structure](#11-project-structure)
+- 🚀 [12. Getting Started](#12-getting-started)
+- ☁️ [13. Deployment](#13-deployment)
+- 🐞 [14. Known Issues](#14-known-issues)
+- 🔭 [15. Future Enhancements](#15-future-enhancements)
+- 🙏 [16. Acknowledgements](#16-acknowledgements)
+
+</td>
+</tr>
+</table>
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
 
 ---
 
@@ -117,22 +235,24 @@ This system addresses each of these:
 | No visibility | **Stats grid, task summaries, calendar view and charts** per project |
 | Unauthorized changes | **Role-based access**: workspace admins, team leads and members have different rights |
 
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 2. Features
 
-### Authentication and accounts
+### 🔐 Authentication and accounts
 - Sign up / sign in through **Clerk** (email, social logins, whatever is enabled in the Clerk dashboard).
 - Profile management via Clerk's `UserButton` and user-profile modal.
 - User records are kept in sync with Clerk through webhooks (create, update, delete).
 
-### Workspaces
+### 🗂️ Workspaces
 - A workspace is a **Clerk Organization**. Users can belong to many and switch between them from the sidebar dropdown.
 - New users with no workspace are sent to a **Create Organization** screen.
 - The last selected workspace is remembered in `localStorage`.
 - Workspace admins invite members by email with the role **Admin** or **Member**.
 
-### Projects
+### 📁 Projects
 - Create projects with name, description, status, priority, start/end dates, team lead and team members (admins only).
 - Statuses: `PLANNING`, `ACTIVE`, `ON_HOLD`, `COMPLETED`, `CANCELLED`.
 - Priorities: `LOW`, `MEDIUM`, `HIGH`.
@@ -140,7 +260,7 @@ This system addresses each of these:
 - Search projects by name/description and filter by status and priority.
 - Team leads add members to their project by email.
 
-### Tasks
+### ✅ Tasks
 - Team leads create tasks with title, description, type, status, priority, assignee and due date.
 - Types: `TASK`, `BUG`, `FEATURE`, `IMPROVEMENT`, `OTHER`.
 - Statuses: `TODO` → `IN_PROGRESS` → `DONE`.
@@ -149,21 +269,23 @@ This system addresses each of these:
 - **Keyword search** over task titles and descriptions, and an **Overdue only** filter *(my addition)*.
 - **Export CSV** of the tasks currently shown *(my addition)*.
 
-### Collaboration
+### 💬 Collaboration
 - Comment thread on each task, polled every 10 seconds, with the current user's messages aligned right.
 - Email to the assignee when a task is created for them.
 - Email reminder on the due date if the task is still not done.
 
-### Insights
+### 📊 Insights
 - **Dashboard:** total projects, completed projects, my tasks, overdue tasks; project overview; recent activity; task summary (my tasks / overdue / in progress).
 - **Project analytics:** completion rate, in-progress, overdue and team-size metrics; tasks-by-status bar chart; tasks-by-type pie chart; priority breakdown.
 - **Project calendar:** month grid of due dates with overdue highlighting, upcoming tasks list and overdue list.
 - **Team page:** member list with roles, total members, active projects and total tasks.
 
-### UI
+### 🎨 UI
 - Light / dark theme toggle, persisted in `localStorage`.
 - Responsive layout with collapsible sidebar and mobile-friendly tables.
 - Toast notifications for every action.
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
 
 ---
 
@@ -200,11 +322,14 @@ This system addresses each of these:
 | **CORS** | 2 | Cross-origin requests | Client and server are deployed on different domains |
 | **Vercel** | – | Hosting for both apps | Zero-config static hosting for the SPA and serverless functions for Express |
 
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 4. System Architecture
 
-### 4.1 High-level architecture
+<details open>
+<summary><b>4.1 High-level architecture</b></summary>
 
 ```mermaid
 flowchart LR
@@ -243,7 +368,10 @@ flowchart LR
     ING -- "Nodemailer" --> SMTP
 ```
 
-### 4.2 Layered backend design
+</details>
+
+<details>
+<summary><b>4.2 Layered backend design</b></summary>
 
 ```mermaid
 flowchart TB
@@ -257,7 +385,10 @@ flowchart TB
     F --> N["Mailer<br/>configs/nodeMailer.js"]
 ```
 
-### 4.3 Deployment diagram
+</details>
+
+<details>
+<summary><b>4.3 Deployment diagram</b></summary>
 
 ```mermaid
 flowchart LR
@@ -271,13 +402,19 @@ flowchart LR
     VC -- "VITE_BASE_URL" --> VS
 ```
 
+</details>
+
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 5. Data Model
 
 Defined in [`server/prisma/schema.prisma`](server/prisma/schema.prisma). User and workspace IDs are Clerk IDs, so the database and Clerk refer to the same entities. Deleting a parent cascades to its children.
 
-### 5.1 Entity-relationship diagram
+<details open>
+<summary><b>5.1 Entity-relationship diagram</b></summary>
 
 ```mermaid
 erDiagram
@@ -360,7 +497,10 @@ Constraints worth noting:
 - `WorkspaceMember` is unique on `(userId, workspaceId)` and `ProjectMember` on `(userId, projectId)`, so a user cannot be added twice.
 - `User.email` and `Workspace.slug` are unique.
 
-### 5.2 Class diagram (domain view)
+</details>
+
+<details>
+<summary><b>5.2 Class diagram (domain view)</b></summary>
 
 ```mermaid
 classDiagram
@@ -414,7 +554,10 @@ classDiagram
     User "1" --> "*" Comment : writes
 ```
 
-### 5.3 Task lifecycle (state diagram)
+</details>
+
+<details>
+<summary><b>5.3 Task lifecycle (state diagram)</b></summary>
 
 ```mermaid
 stateDiagram-v2
@@ -433,7 +576,10 @@ stateDiagram-v2
     end note
 ```
 
-### 5.4 Project lifecycle (state diagram)
+</details>
+
+<details>
+<summary><b>5.4 Project lifecycle (state diagram)</b></summary>
 
 ```mermaid
 stateDiagram-v2
@@ -449,6 +595,11 @@ stateDiagram-v2
     COMPLETED --> [*]
     CANCELLED --> [*]
 ```
+
+</details>
+
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
 
 ---
 
@@ -491,11 +642,21 @@ flowchart LR
 
 All `/api/*` routes except `/api/inngest` go through the `protect` middleware, which returns **401** when the request carries no valid Clerk session. The permission checks in the table are done inside each controller and return **403** on failure.
 
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 7. Workflows
 
-### 7.1 Sign-in and workspace bootstrap
+<div align="center">
+<img src="docs/assets/task-lifecycle.svg" alt="Task lifecycle: lead creates and assigns a task, an email is sent, the assignee moves it from To Do to In Progress to Done, and a reminder email goes out if it is not done by the due date" width="100%">
+</div>
+
+> [!TIP]
+> Each workflow below is collapsible. Click a title to expand its diagram and step-by-step description.
+
+<details>
+<summary><b>7.1 Sign-in and workspace bootstrap</b></summary>
 
 When the app loads, `Layout` decides what to render based on auth and workspace state.
 
@@ -546,13 +707,19 @@ sequenceDiagram
     UI->>UI: Redux: workspaces + currentWorkspace
 ```
 
-### 7.2 Workspace creation and switching
+</details>
+
+<details>
+<summary><b>7.2 Workspace creation and switching</b></summary>
 
 1. User clicks **Create Workspace** in the `WorkspaceDropdown` → Clerk's `openCreateOrganization()` modal.
 2. Clerk creates the organization and sends `clerk/organization.created` → Inngest → `sync-workspace-from-clerk` creates the `Workspace` row and an `ADMIN` `WorkspaceMember` for the creator.
 3. Switching workspaces calls Clerk `setActive({ organization })` and `dispatch(setCurrentWorkspace(id))`, which also saves the id to `localStorage`.
 
-### 7.3 Inviting a team member
+</details>
+
+<details>
+<summary><b>7.3 Inviting a team member</b></summary>
 
 ```mermaid
 sequenceDiagram
@@ -577,7 +744,10 @@ sequenceDiagram
 
 There is also a server-side route `POST /api/workspaces/add-member` that adds an existing user directly to a workspace (admin only).
 
-### 7.4 Creating a project
+</details>
+
+<details>
+<summary><b>7.4 Creating a project</b></summary>
 
 ```mermaid
 sequenceDiagram
@@ -607,7 +777,10 @@ sequenceDiagram
     UI->>UI: dispatch(addProject) → dashboard updates instantly
 ```
 
-### 7.5 Creating a task, assignment email and due-date reminder
+</details>
+
+<details>
+<summary><b>7.5 Creating a task, assignment email and due-date reminder</b></summary>
 
 This is the main end-to-end workflow and the one that uses durable background execution.
 
@@ -652,7 +825,10 @@ sequenceDiagram
 
 Because the sleep is handled by Inngest and not by the server process, the reminder still fires after the serverless function has ended, after redeploys and after restarts.
 
-### 7.6 Working on tasks
+</details>
+
+<details>
+<summary><b>7.6 Working on tasks</b></summary>
 
 ```mermaid
 flowchart TD
@@ -670,7 +846,10 @@ flowchart TD
 
 The team lead can update and delete any task in the project. A task's assignee can change only that task's status; the dropdown is disabled for everyone else, and the server returns **403** if they try anyway.
 
-### 7.7 Task discussion (comments)
+</details>
+
+<details>
+<summary><b>7.7 Task discussion (comments)</b></summary>
 
 ```mermaid
 sequenceDiagram
@@ -698,14 +877,20 @@ sequenceDiagram
     end
 ```
 
-### 7.8 Updating project settings and adding project members
+</details>
+
+<details>
+<summary><b>7.8 Updating project settings and adding project members</b></summary>
 
 - **Settings tab** → `PUT /api/projects` with name, description, status, priority, dates and progress. Allowed for workspace admins and the project's team lead. On success the client re-fetches all workspaces so every view is consistent.
 - **Add member** → `POST /api/projects/:projectId/addMember { email }`. Allowed only for the team lead; rejects users who are already members or do not exist.
 - **Remove member** → the remove icon next to a member in **Team Members** → confirmation (it warns if they still have open tasks) → `DELETE /api/projects/:projectId/members/:userId`. Allowed only for the team lead; the team lead can't be removed. The person's open tasks stay assigned to them; the response reports how many. The client then re-fetches the workspaces.
 - **Edit task** → **Edit** on the task page, or the pencil icon in the task table (team lead only) → `EditTaskDialog` → `PUT /api/tasks/:id` with only the changed fields → the server checks the rules in `taskPermissions.js` (a new assignee must be the lead or a project member) → `updateTask` in Redux updates the task in place.
 
-### 7.9 Clerk → database synchronisation
+</details>
+
+<details>
+<summary><b>7.9 Clerk → database synchronisation</b></summary>
 
 ```mermaid
 flowchart LR
@@ -736,7 +921,10 @@ flowchart LR
     I1 --> F7 -->|create| DBM[(WorkspaceMember)]
 ```
 
-### 7.10 Dashboard, analytics and calendar
+</details>
+
+<details>
+<summary><b>7.10 Dashboard, analytics and calendar</b></summary>
 
 All of these are computed **on the client** from the workspace tree already in Redux, so they need no extra API calls:
 
@@ -744,6 +932,11 @@ All of these are computed **on the client** from the workspace tree already in R
 - **ProjectAnalytics:** counts per status / type / priority, completion rate = `DONE / total`, drawn with Recharts.
 - **ProjectCalendar:** builds the month grid with `date-fns`, marks days that have tasks and days with overdue tasks, and lists upcoming and overdue tasks.
 - **Team page:** members of the current workspace, active projects (not completed or cancelled) and total tasks.
+
+</details>
+
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
 
 ---
 
@@ -801,6 +994,8 @@ Base URL: the deployed server (`VITE_BASE_URL` on the client). Every route excep
 | 500 | Unexpected server or database error |
 
 
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 9. Background Jobs (Inngest)
@@ -820,11 +1015,14 @@ Defined in [`server/src/inngest/index.js`](server/src/inngest/index.js), served 
 
 **Why Inngest instead of `setTimeout` or cron?** The server runs as a Vercel serverless function that exits after each request. Inngest stores the job's state outside the process, retries failed steps, and resumes `step.sleepUntil` days later, so a reminder is never lost.
 
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 10. Frontend Structure
 
-### 10.1 Routes
+<details>
+<summary><b>10.1 Routes</b></summary>
 
 | Path | Page | Purpose |
 |------|------|---------|
@@ -836,7 +1034,10 @@ Defined in [`server/src/inngest/index.js`](server/src/inngest/index.js), served 
 
 All pages render inside `Layout` (sidebar + navbar + `<Outlet/>`). `client/vercel.json` rewrites every path to `/` so deep links work on refresh.
 
-### 10.2 Component hierarchy
+</details>
+
+<details>
+<summary><b>10.2 Component hierarchy</b></summary>
 
 ```mermaid
 flowchart TD
@@ -877,7 +1078,10 @@ flowchart TD
     Team --> InviteMemberDialog
 ```
 
-### 10.3 State management
+</details>
+
+<details>
+<summary><b>10.3 State management</b></summary>
 
 ```mermaid
 flowchart LR
@@ -896,9 +1100,17 @@ flowchart LR
 
 The client loads the whole workspace tree once and then updates the store **optimistically** after each successful mutation (`addProject`, `addTask`, `updateTask`, `deleteTask`). Some actions (project settings, add project member) re-run `fetchWorkspaces` instead, to get a fully fresh tree.
 
+</details>
+
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 11. Project Structure
+
+<details>
+<summary><b>📁 Show the folder tree</b></summary>
 
 ```
 Project-Management-System/
@@ -943,6 +1155,10 @@ Project-Management-System/
 ├── docs/screenshots/               # README screenshots
 └── .gitignore                      # ignores node_modules, .env, dist/, server/src/generated/
 ```
+
+</details>
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
 
 ---
 
@@ -1046,6 +1262,8 @@ npm run dev               # http://localhost:5173
 | server | `npm start` | `prisma generate` then `node server.js` |
 | server | `npm test` | Run the task and project permission tests (Node's built-in test runner) |
 
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 13. Deployment
@@ -1057,11 +1275,14 @@ Both apps are set up for **Vercel** as two separate projects:
 3. **Inngest:** in the Inngest dashboard, sync the app with `https://<server-domain>/api/inngest`.
 4. **Clerk:** add the client domain to allowed origins and point the webhooks at Inngest.
 
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 14. Known Issues
 
-### Fixed
+<details>
+<summary><b>✅ Fixed: 16 bugs found while writing this README</b></summary>
 
 A review of the code while writing this README turned up these bugs. All are fixed in commit `42514db` and checked on the live site where marked ✅.
 
@@ -1084,12 +1305,19 @@ A review of the code while writing this README turned up these bugs. All are fix
 | Config | Client's default API URL pointed at the client itself (`5173`) | Defaults to `http://localhost:5000` |
 | Local run | `app.listen` was commented out | Server listens on `PORT` when not running on Vercel |
 
+</details>
+
 ### Still open
+
+> [!WARNING]
+> Assignment and reminder emails won't send from the live deployment until `SMTP_HOST` is added to the server's Vercel environment variables.
 
 | Area | Issue |
 |------|-------|
 | Emails | The live server has no `SMTP_HOST` environment variable yet, so assignment and reminder emails cannot send until it is added in Vercel |
-| Task form | The due date cannot be in the past, so overdue tasks only appear when an open task passes its due date |
+| Task form | The *create* form doesn't accept a past due date. A team lead can set one afterwards in the edit dialog |
+
+<div align="right"><a href="#top">⬆ Back to top</a></div>
 
 ---
 
@@ -1112,6 +1340,8 @@ A review of the code while writing this README turned up these bugs. All are fix
 - **Integrations** with Slack, GitHub issues and Google Calendar.
 - **Docker Compose** setup for one-command local development.
 
+<div align="right"><a href="#top">⬆ Back to top</a></div>
+
 ---
 
 ## 16. Acknowledgements
@@ -1119,4 +1349,16 @@ A review of the code while writing this README turned up these bugs. All are fix
 - **UI:** the [GreatStackDev/project-management](https://github.com/GreatStackDev/project-management) template and the GreatStack tutorial by GreatStack, © 2025 GreatStackDev, used under the MIT License. The full license text is in [`client/LICENSE.md`](client/LICENSE.md) and must stay with the client code.
 - **Database schema:** based on the Prisma schema included with that template.
 - **Backend, integrations and deployment:** built while following the GreatStack tutorial; see [What I Built](#what-i-built).
-- **Search, overdue filter, CSV export and the dashboard stats fix:** my own work, beyond the tutorial.
+- **My own work, beyond the tutorial:** search, the overdue filter, CSV export, the dashboard stats fix, assignee status updates, assignee comment access, removing project members, and the edit-and-reassign task dialog (see [Beyond the tutorial](#beyond-the-tutorial)).
+
+---
+
+<div align="center">
+
+<a href="#top">⬆ Back to top</a>
+
+<sub>UI from the <a href="https://github.com/GreatStackDev/project-management">GreatStack template</a> (MIT) · backend, integrations and additions by <a href="https://github.com/Prajin19">Prajin19</a></sub>
+
+<a href="https://project-management-system-rust.vercel.app"><img src="https://img.shields.io/badge/Try_it-live-6366f1?style=flat-square&logo=vercel&logoColor=white" alt="Try it live"></a>
+
+</div>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="230" viewBox="0 0 1000 230" role="img" aria-labelledby="ft fd">
+<title id="ft">Task lifecycle</title>
+<desc id="fd">A team lead creates a task, the assignee gets an email, the task moves To Do, In Progress, Done; if it is not done by the due date a reminder email is sent.</desc>
+<style>
+  .n{font:700 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#0f172a}
+  .s{font:400 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#475569}
+  .lbl{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#6366f1;letter-spacing:1px}
+  .flow{stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-28}}
+  .ring{transform-box:fill-box;transform-origin:center;animation:ring 3s ease-out infinite}
+  .r2{animation-delay:.75s}.r3{animation-delay:1.5s}.r4{animation-delay:2.25s}
+  @keyframes ring{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.18);opacity:0}}
+</style>
+<rect x=".5" y=".5" width="999" height="229" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="24" y="32" class="lbl">TASK LIFECYCLE</text>
+
+<g fill="none" stroke-width="2.5">
+  <path class="flow" d="M196 110H258" stroke="#94a3b8"/>
+  <path class="flow" d="M418 110H480" stroke="#94a3b8"/>
+  <path class="flow" d="M640 110H702" stroke="#94a3b8"/>
+  <path class="flow" d="M560 146V176H860V146" stroke="#f59e0b"/>
+</g>
+<g fill="#94a3b8"><path d="M258 104l10 6-10 6z"/><path d="M480 104l10 6-10 6z"/><path d="M702 104l10 6-10 6z"/></g>
+
+<g>
+  <rect class="ring" x="36" y="74" width="160" height="72" rx="12" fill="none" stroke="#6366f1"/>
+  <rect x="36" y="74" width="160" height="72" rx="12" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="116" y="104" text-anchor="middle" class="n">Lead creates task</text>
+  <text x="116" y="124" text-anchor="middle" class="s">assigns a member</text>
+</g>
+<g>
+  <rect class="ring r2" x="268" y="74" width="150" height="72" rx="12" fill="none" stroke="#0ea5e9"/>
+  <rect x="268" y="74" width="150" height="72" rx="12" fill="#f0f9ff" stroke="#0ea5e9"/>
+  <text x="343" y="104" text-anchor="middle" class="n">📧 Email sent</text>
+  <text x="343" y="124" text-anchor="middle" class="s">Inngest job</text>
+</g>
+<g>
+  <rect class="ring r3" x="490" y="74" width="150" height="72" rx="12" fill="none" stroke="#3b82f6"/>
+  <rect x="490" y="74" width="150" height="72" rx="12" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="565" y="104" text-anchor="middle" class="n">To Do → In Progress</text>
+  <text x="565" y="124" text-anchor="middle" class="s">assignee updates status</text>
+</g>
+<g>
+  <rect class="ring r4" x="712" y="74" width="250" height="72" rx="12" fill="none" stroke="#22c55e"/>
+  <rect x="712" y="74" width="250" height="72" rx="12" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="837" y="104" text-anchor="middle" class="n">✅ Done</text>
+  <text x="837" y="124" text-anchor="middle" class="s">counts toward project progress</text>
+</g>
+<rect x="575" y="164" width="270" height="26" rx="13" fill="#fffbeb" stroke="#f59e0b"/>
+<text x="710" y="182" text-anchor="middle" class="s" style="fill:#92400e;font-weight:600">⏰ Not done by due date → reminder email</text>
+<text x="24" y="214" class="s">Comments: lead, project members and the task's assignee · Edit and reassign: team lead</text>
+</svg>
