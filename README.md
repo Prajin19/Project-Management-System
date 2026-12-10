@@ -770,7 +770,7 @@ Base URL: the deployed server (`VITE_BASE_URL` on the client). Every route excep
 | Method | Path | Body | Who | Description |
 |--------|------|------|-----|-------------|
 | POST | `/api/comments` | `{ taskId, content }` | project member | Adds a comment |
-| GET | `/api/comments/:taskId` | – | signed-in user | Lists comments of a task with authors |
+| GET | `/api/comments/:taskId` | – | project member | Lists comments of a task with authors |
 
 ### Other
 
@@ -790,7 +790,6 @@ Base URL: the deployed server (`VITE_BASE_URL` on the client). Every route excep
 | 404 | Workspace, project, task or user not found |
 | 500 | Unexpected server or database error |
 
-> Section [14](#14-known-issues) lists places where the current code and this intended contract differ.
 
 ---
 
@@ -977,6 +976,8 @@ INNGEST_EVENT_KEY=...
 INNGEST_SIGNING_KEY=...
 
 # Email (SMTP)
+SMTP_HOST=smtp-relay.brevo.com   # your provider's SMTP host
+SMTP_PORT=587
 SMTP_USER=...
 SMTP_PASS=...
 SENDER_EMAIL=you@example.com
@@ -988,7 +989,7 @@ Push the schema to the database:
 npx prisma db push        # or: npx prisma migrate dev
 ```
 
-Run the API locally. `server.js` exports the app for Vercel and its `app.listen` block is commented out, so uncomment it (port `5000` by default) for local development, then:
+Run the API locally. On Vercel `server.js` is exported as a serverless function; anywhere else it listens on `PORT` (default `5000`):
 
 ```bash
 npm run server            # nodemon
@@ -1049,24 +1050,36 @@ Both apps are set up for **Vercel** as two separate projects:
 
 ## 14. Known Issues
 
-These were found while reviewing the code for this README and are worth fixing before relying on the affected features:
+### Fixed
 
-| Area | File | Issue |
-|------|------|-------|
-| Comments | `server/controllers/commentController.js` | `prisma` is not imported; `create` uses an undefined `comment` variable instead of `content` |
-| Comments | `server/routes/commentRoutes.js` | Listing comments is registered as `POST /:taskId`, while the client calls `GET` |
-| Tasks | `server/routes/taskRoutes.js` | Update route is `PUT /id` instead of `PUT /:id` |
-| Tasks | `server/controllers/taskController.js` | `updateTask` responds with undefined `taskWithAssignee` instead of `updatedTask` |
-| Tasks | `client/src/components/ProjectTasks.jsx` | Bulk delete sends `{ taskId }`, the server reads `taskIds` |
-| Emails | `server/src/inngest/index.js` | `prismatask` should be `prisma.task`; the description placeholder is split across lines (`$` / `{task.description}`); stray text in the HTML template |
-| Emails | `server/src/inngest/index.js` | `String(data.role).toUpperCase` is missing `()`, and Clerk roles are `org:admin` / `org:member`, which are not valid `WorkspaceRole` values |
-| Emails | `server/configs/nodeMailer.js` | SMTP host is the placeholder `smtp.example.com` |
-| Config | `server/configs/prisma.js` | Unused file; connection string is a literal string, not the env variable |
-| Config | `client/src/configs/api.js` | Default base URL is the client's own port (`5173`) |
-| Local run | `server/server.js` | `app.listen` is commented out, so `npm run server` does not open a port |
-| Security | `server/controllers/commentController.js` | Listing comments does not check project membership |
-| Projects | `client/src/components/CreateProjectDialog.jsx` / `server/controllers/projectController.js` | On the live site, a project created with a team member selected still showed **0 team members** (seen while making the screenshots; cause not investigated yet) |
-| Task form | `client/src/components/CreateTaskDialog.jsx` | The due date cannot be in the past, so overdue tasks can only come from tasks that were open when their date passed |
+A review of the code while writing this README turned up these bugs. All are fixed in commit `42514db` and checked on the live site where marked ✅.
+
+| Area | Problem | Fix |
+|------|---------|-----|
+| Comments ✅ | `prisma` was not imported and `create` used an undefined `comment` variable, so adding a comment always failed | Import the client and save `content` |
+| Comments ✅ | Listing comments was registered as `POST /:taskId` while the client calls `GET` | Route is now `GET /api/comments/:taskId` |
+| Comments | Anyone signed in could read any task's comments | Reading and writing comments both require being the team lead or a project member |
+| Tasks ✅ | Update route was the literal path `PUT /id`, so status changes never saved | Route is now `PUT /api/tasks/:id` |
+| Tasks | `updateTask` responded with an undefined variable and wrote `req.body` straight into the database | Returns the updated task and only accepts editable fields; a new assignee must be a project member |
+| Tasks ✅ | Bulk delete sent `{ taskId }` but the server reads `taskIds` | Client sends `taskIds` |
+| Tasks | A team lead could delete tasks from other projects by mixing their IDs into one request | Delete is rejected unless all tasks belong to one project led by the caller |
+| Projects ✅ | Member counts showed **0** after a reload, the Settings tab could crash, and the task form had no members to assign | `GET /api/workspaces` now includes project members |
+| Projects | Choosing a project lead put the lead's user ID into the team-member *email* list | The lead's email is added instead |
+| Dashboard ✅ | Stats widget crashed the whole dashboard once a workspace had tasks | Fixed in `21f1d79` (see [Beyond the tutorial](#beyond-the-tutorial)) |
+| Emails | `prismatask` typo crashed the assignment job; broken description placeholder and stray text in the HTML | Rewritten template with escaped user text and a link to the task; separate reminder wording |
+| Emails | Invited members got an invalid role (`toUpperCase` was not called; Clerk roles are `org:admin` / `org:member`) | Roles mapped to `ADMIN` / `MEMBER`, saved with an upsert |
+| Emails | SMTP host was the placeholder `smtp.example.com` | Read from `SMTP_HOST` / `SMTP_PORT` |
+| Config | Unused `configs/prisma.js` used a literal string as its connection string | File removed |
+| Config | Client's default API URL pointed at the client itself (`5173`) | Defaults to `http://localhost:5000` |
+| Local run | `app.listen` was commented out | Server listens on `PORT` when not running on Vercel |
+
+### Still open
+
+| Area | Issue |
+|------|-------|
+| Emails | The live server has no `SMTP_HOST` environment variable yet, so assignment and reminder emails cannot send until it is added in Vercel |
+| Task form | The due date cannot be in the past, so overdue tasks only appear when an open task passes its due date |
+| Roles | Only the team lead can change a task's status; assignees cannot update their own tasks |
 
 ---
 
