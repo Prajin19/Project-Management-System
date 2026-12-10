@@ -3,9 +3,10 @@ import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarIcon, MessageCircle, PenIcon } from "lucide-react";
+import { CalendarIcon, MessageCircle, PenIcon, PencilIcon } from "lucide-react";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import api from "../configs/api";
+import EditTaskDialog from "../components/EditTaskDialog";
 
 const TaskDetails = () => {
 
@@ -21,6 +22,7 @@ const TaskDetails = () => {
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
     const [loading, setLoading] = useState(true);
+    const [isEditOpen, setIsEditOpen] = useState(false);
 
     const { currentWorkspace } = useSelector((state) => state.workspace);
 
@@ -138,7 +140,14 @@ const TaskDetails = () => {
                 {/* Task Info */}
                 <div className="p-5 rounded-md bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-800 ">
                     <div className="mb-3">
-                        <h1 className="text-lg font-medium text-gray-900 dark:text-zinc-100">{task.title}</h1>
+                        <div className="flex items-start justify-between gap-3">
+                            <h1 className="text-lg font-medium text-gray-900 dark:text-zinc-100">{task.title}</h1>
+                            {user?.id && project?.team_lead === user.id && (
+                                <button type="button" onClick={() => setIsEditOpen(true)} className="shrink-0 flex items-center gap-1.5 px-3 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800" >
+                                    <PencilIcon className="size-3.5" /> Edit
+                                </button>
+                            )}
+                        </div>
                         <div className="flex flex-wrap gap-2 mt-2">
                             <span className="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-300 text-xs">
                                 {task.status}
@@ -184,6 +193,8 @@ const TaskDetails = () => {
                     </div>
                 )}
             </div>
+
+            <EditTaskDialog isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} task={task} project={project} />
         </div>
     );
 };

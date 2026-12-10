@@ -111,7 +111,7 @@ export default function ProjectDetail() {
                 <div className="mt-6">
                     {activeTab === "tasks" && (
                         <div className=" dark:bg-zinc-900/40 rounded max-w-6xl">
-                            <ProjectTasks tasks={tasks} projectName={project.name} teamLeadId={project.team_lead} />
+                            <ProjectTasks tasks={tasks} projectName={project.name} teamLeadId={project.team_lead} project={project} />
                         </div>
                     )}
                     {activeTab === "analytics" && (

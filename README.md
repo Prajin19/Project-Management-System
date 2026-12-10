@@ -60,6 +60,7 @@ These are my own additions; they are not part of the GreatStack template or tuto
 - **Assignees can update their own task status:** in the template only the team lead could change a task's status. Now the task's assignee can move their own task between To Do, In Progress and Done, and can't change anything else (title, priority, assignee, due date). The rule lives in one place on the server ([`server/utils/taskPermissions.js`](server/utils/taskPermissions.js)) and is covered by tests (`npm test` in `server/`). The task table disables the status dropdown for people who aren't allowed to change it.
 - **Assignees can always discuss their task:** a task's assignee can read and post comments on that task even if they are not a project member. Access covers that one task only, not the rest of the project (`canCommentOnTask()` in the same file, also tested).
 - **Remove project members:** the team lead can remove a member from **Project Settings → Team Members**. The team lead themself can't be removed. Tasks already assigned to the removed person stay assigned, and thanks to the two rules above they can still update those tasks' status and discuss them. The rules are in [`server/utils/projectPermissions.js`](server/utils/projectPermissions.js) and tested.
+- **Edit and reassign tasks:** the template had no way to change a task after creating it. The team lead now gets an **Edit** button on the task page and a pencil icon on each row of the task table. The dialog edits title, description, type, priority, status, assignee and due date, and sends only the fields that changed. If a task's assignee was removed from the project, they still appear in the list (marked "not in project") so the lead can see who has it and move it to someone else.
 
 ### How I applied the skill
 
@@ -702,6 +703,7 @@ sequenceDiagram
 - **Settings tab** → `PUT /api/projects` with name, description, status, priority, dates and progress. Allowed for workspace admins and the project's team lead. On success the client re-fetches all workspaces so every view is consistent.
 - **Add member** → `POST /api/projects/:projectId/addMember { email }`. Allowed only for the team lead; rejects users who are already members or do not exist.
 - **Remove member** → the remove icon next to a member in **Team Members** → confirmation (it warns if they still have open tasks) → `DELETE /api/projects/:projectId/members/:userId`. Allowed only for the team lead; the team lead can't be removed. The person's open tasks stay assigned to them; the response reports how many. The client then re-fetches the workspaces.
+- **Edit task** → **Edit** on the task page, or the pencil icon in the task table (team lead only) → `EditTaskDialog` → `PUT /api/tasks/:id` with only the changed fields → the server checks the rules in `taskPermissions.js` (a new assignee must be the lead or a project member) → `updateTask` in Redux updates the task in place.
 
 ### 7.9 Clerk → database synchronisation
 

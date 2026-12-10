@@ -4,11 +4,12 @@ import { useDispatch } from "react-redux";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { deleteTask, updateTask } from "../features/workspaceSlice";
-import { AlertTriangle, Bug, CalendarIcon, Download, GitCommit, MessageSquare, Search, Square, Trash, XIcon, Zap } from "lucide-react";
+import { AlertTriangle, Bug, CalendarIcon, Download, GitCommit, MessageSquare, PencilIcon, Search, Square, Trash, XIcon, Zap } from "lucide-react";
 import { useAuth } from "@clerk/clerk-react";
 import api from "../configs/api";
 import { downloadTasksCsv } from "../utils/exportCsv";
 import { isOverdue } from "../utils/taskUtils";
+import EditTaskDialog from "./EditTaskDialog";
 
 const typeIcons = {
     BUG: { icon: Bug, color: "text-red-600 dark:text-red-400" },
@@ -26,10 +27,14 @@ const priorityTexts = {
 
 const EMPTY_FILTERS = { status: "", type: "", priority: "", assignee: "", search: "", overdueOnly: false };
 
-const ProjectTasks = ({ tasks, projectName, teamLeadId }) => {
+const ProjectTasks = ({ tasks, projectName, teamLeadId, project }) => {
     const { getToken, userId } = useAuth();
 
     // Mirrors the server rule: the team lead, or the task's own assignee.
+    const isTeamLead = Boolean(userId) && userId === teamLeadId;
+    const [editingTaskId, setEditingTaskId] = useState(null);
+    const editingTask = tasks.find((t) => t.id === editingTaskId) || null;
+
     const canChangeStatus = (task) => Boolean(userId) && (userId === teamLeadId || task.assigneeId === userId);
     const statusLockedTitle = "Only the team lead or this task's assignee can change its status";
     const dispatch = useDispatch();
@@ -218,7 +223,16 @@ const ProjectTasks = ({ tasks, projectName, teamLeadId }) => {
                                                 <td onClick={e => e.stopPropagation()} className="pl-2 pr-1">
                                                     <input type="checkbox" className="size-3 accent-zinc-600 dark:accent-zinc-500" onChange={() => selectedTasks.includes(task.id) ? setSelectedTasks(selectedTasks.filter((i) => i !== task.id)) : setSelectedTasks((prev) => [...prev, task.id])} checked={selectedTasks.includes(task.id)} />
                                                 </td>
-                                                <td className="px-4 pl-0 py-2">{task.title}</td>
+                                                <td className="px-4 pl-0 py-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <span>{task.title}</span>
+                                                        {isTeamLead && (
+                                                            <button type="button" onClick={(e) => { e.stopPropagation(); setEditingTaskId(task.id); }} title="Edit task" aria-label={`Edit ${task.title}`} className="p-1 rounded text-zinc-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 opacity-60 group-hover:opacity-100" >
+                                                                <PencilIcon className="size-3.5" />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </td>
                                                 <td className="px-4 py-2">
                                                     <div className="flex items-center gap-2">
                                                         {Icon && <Icon className={`size-4 ${color}`} />}
@@ -273,7 +287,14 @@ const ProjectTasks = ({ tasks, projectName, teamLeadId }) => {
                                 return (
                                     <div key={task.id} className=" dark:bg-gradient-to-br dark:from-zinc-800/70 dark:to-zinc-900/50 border border-zinc-300 dark:border-zinc-800 rounded-lg p-4 flex flex-col gap-2">
                                         <div className="flex items-center justify-between">
-                                            <h3 className="text-zinc-900 dark:text-zinc-200 text-sm font-semibold">{task.title}</h3>
+                                            <div className="flex items-center gap-2">
+                                                <h3 className="text-zinc-900 dark:text-zinc-200 text-sm font-semibold">{task.title}</h3>
+                                                {isTeamLead && (
+                                                            <button type="button" onClick={(e) => { e.stopPropagation(); setEditingTaskId(task.id); }} title="Edit task" aria-label={`Edit ${task.title}`} className="p-1 rounded text-zinc-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 " >
+                                                                <PencilIcon className="size-3.5" />
+                                                            </button>
+                                                        )}
+                                            </div>
                                             <input type="checkbox" className="size-4 accent-zinc-600 dark:accent-zinc-500" onChange={() => selectedTasks.includes(task.id) ? setSelectedTasks(selectedTasks.filter((i) => i !== task.id)) : setSelectedTasks((prev) => [...prev, task.id])} checked={selectedTasks.includes(task.id)} />
                                         </div>
 
@@ -317,6 +338,7 @@ const ProjectTasks = ({ tasks, projectName, teamLeadId }) => {
                     </div>
                 </div>
             </div>
+            <EditTaskDialog isOpen={Boolean(editingTask)} onClose={() => setEditingTaskId(null)} task={editingTask} project={project} />
         </div>
     );
 };
